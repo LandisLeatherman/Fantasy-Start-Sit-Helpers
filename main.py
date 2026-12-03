@@ -186,10 +186,49 @@ def index(state: State) -> Page:
         "Fantasy Football Start/Sit Helper",
         "Not sure who to start this week? Enter your players and the site compares their recent form, "
         "their opponent's defense, home field, and turnovers to recommend the best one.",
+        Button("Fantasy football basics", basics_page),
         Button("Add a player", add_player_page),
         Button("See my players", players_page),
         Button("Get a recommendation", recommendation_page),
         Button("How it works", how_it_works),
+    ])
+ 
+ 
+@route
+def basics_page(state: State) -> Page:
+    """Explain the basics of fantasy football for new players."""
+    return Page(state, [
+        "Fantasy Football Basics",
+        "What is it? Fantasy football is a game where you manage your own team of real NFL players. "
+        "Those players earn you points based on what they do in their real games.",
+        "How to play",
+        "1. Join a league: usually 8 to 12 people, each running one team.",
+        "2. Draft your team: managers take turns picking NFL players. Each player can only be on one team in your league.",
+        "3. Set your lineup: each week, choose which players start and which sit on the bench. "
+        "Only your starters score points for you.",
+        "4. Win your matchup: each week you face another team, and the higher total score wins.",
+        "5. Improve your team: add free agents who are not on any team, or trade with other managers.",
+        "6. Make the playoffs: the teams with the best records play for the league championship.",
+        "Positions",
+        "QB (quarterback): throws passes and sometimes runs the ball.",
+        "RB (running back): mostly runs the ball and also catches passes.",
+        "WR (wide receiver): mainly catches passes.",
+        "TE (tight end): catches passes and blocks.",
+        "A common starting lineup is 1 QB, 2 RB, 2 WR, 1 TE, 1 FLEX (an extra RB, WR, or TE), "
+        "1 K (kicker), and 1 D/ST (a team's defense and special teams). Lineups vary by league.",
+        "Common PPR scoring (your league's rules may differ)",
+        "Passing: 1 point per 25 yards, 4 points per touchdown, -2 points per interception.",
+        "Rushing and receiving: 1 point per 10 yards, 6 points per touchdown.",
+        "Receptions: 1 point for each catch (this is what PPR, or Point Per Reception, means).",
+        "Fumbles: -2 points for each fumble lost.",
+        "Words to know",
+        "Bye week: a week when an NFL team does not play, so its players score no points.",
+        "Start/sit: deciding which players go in your lineup and which stay on the bench.",
+        "Waivers: a waiting period that decides who gets to add an available player.",
+        "Tip: check injury news and bye weeks before your players' games begin.",
+        "This helper compares QBs, RBs, WRs, and TEs.",
+        Button("Get a recommendation", recommendation_page),
+        Button("Home", index),
     ])
  
  
@@ -292,6 +331,45 @@ def restart(state: State) -> Page:
     state.error_message = ""
     return index(state)
  
+# tests for basics_page: it shows the expected text and buttons
+assert_equal(basics_page(State([], "WR", "", "")), Page(State([], "WR", "", ""), [
+        "Fantasy Football Basics",
+        "What is it? Fantasy football is a game where you manage your own team of real NFL players. "
+        "Those players earn you points based on what they do in their real games.",
+        "How to play",
+        "1. Join a league: usually 8 to 12 people, each running one team.",
+        "2. Draft your team: managers take turns picking NFL players. Each player can only be on one team in your league.",
+        "3. Set your lineup: each week, choose which players start and which sit on the bench. "
+        "Only your starters score points for you.",
+        "4. Win your matchup: each week you face another team, and the higher total score wins.",
+        "5. Improve your team: add free agents who are not on any team, or trade with other managers.",
+        "6. Make the playoffs: the teams with the best records play for the league championship.",
+        "Positions",
+        "QB (quarterback): throws passes and sometimes runs the ball.",
+        "RB (running back): mostly runs the ball and also catches passes.",
+        "WR (wide receiver): mainly catches passes.",
+        "TE (tight end): catches passes and blocks.",
+        "A common starting lineup is 1 QB, 2 RB, 2 WR, 1 TE, 1 FLEX (an extra RB, WR, or TE), "
+        "1 K (kicker), and 1 D/ST (a team's defense and special teams). Lineups vary by league.",
+        "Common PPR scoring (your league's rules may differ)",
+        "Passing: 1 point per 25 yards, 4 points per touchdown, -2 points per interception.",
+        "Rushing and receiving: 1 point per 10 yards, 6 points per touchdown.",
+        "Receptions: 1 point for each catch (this is what PPR, or Point Per Reception, means).",
+        "Fumbles: -2 points for each fumble lost.",
+        "Words to know",
+        "Bye week: a week when an NFL team does not play, so its players score no points.",
+        "Start/sit: deciding which players go in your lineup and which stay on the bench.",
+        "Waivers: a waiting period that decides who gets to add an available player.",
+        "Tip: check injury news and bye weeks before your players' games begin.",
+        "This helper compares QBs, RBs, WRs, and TEs.",
+        Button("Get a recommendation", recommendation_page),
+        Button("Home", index),
+]))
+# visiting basics_page does not change anything the site remembers
+assert_equal(basics_page(State(starting_players(), "QB", "Start someone!", "")).state,
+             State(starting_players(), "QB", "Start someone!", ""))
+
+
 set_website_title("FantasyStart/SitHelper")
 set_site_information(
     author="Landis Leatherman",
@@ -321,4 +399,3 @@ start_server(State(starting_players(), "WR", "", ""))
 
 
     
-
