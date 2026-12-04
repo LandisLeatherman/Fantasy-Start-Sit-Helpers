@@ -1,8 +1,8 @@
-"""fantasy Football Start/Sit Helper.
+"""Fantasy Football Start/Sit Helper.
 
-The user will enter a players weekly ponits, turnovers, opponent strenght, home/away, and injurt status.
-The cite will use this information to score each player and recommend whcih player to start at which position
-This is for a PPR League which mean for each per reception a player gets, they score 1 point."""
+The user will enter a player's weekly points, turnovers, opponent strength, home/away, and injury status.
+The site will use this information to score each player and recommend which player to start at each position.
+This is for a PPR league, which means a player scores 1 point for each reception."""
 
 
 
@@ -12,16 +12,16 @@ from dataclasses import dataclass
 from drafter import *
 
 POSITIONS = ["QB", "RB", "WR", "TE"]
-#Average Fantasy points an oppoent allows to each position. 
+#Average fantasy points an opponent allows to each position. 
 LEAGUE_AVERAGE_ALLOWED = {"QB": 16.7, "RB": 22.2, "WR": 31.6, "TE": 14.0}
 SEASON_WEIGHT = 0.4 #How much the season average counts
 RECENT_WEIGHT = 0.6 #How much the last 3-Games average counts
-HOME_BONUS = 1.05 #The multiplyer given for players who are at home
+HOME_BONUS = 1.05 #The multiplier given for players who are at home
 TURNOVER_PENALTY= 2.0 #Points lost per turnover per game (fumble lost or an interception)
 
 @dataclass
 class Player:
-    """The first player the user wants to compare"""
+    """One player the user wants to compare."""
     name: str
     position: str
     points_per_game: list[int]
@@ -41,11 +41,14 @@ class State:
 
 def parse_scores(text: str) -> list[int]:
     """Turn text such as '10, 12, 8' into [10, 12, 8]
-    return [] if any piece is not a whole number"""
+    Return [] if any piece is not a whole number."""
     scores = []
     for piece in text.split(","):
         cleaned = piece.strip()
-        if not cleaned.lstrip("-").isdigit():
+        digits = cleaned
+        if cleaned.startswith("-"):
+            digits = cleaned[1:]  # allow only one minus sign (a week can be negative)
+        if not digits.isdigit():
             return []
         scores.append(int(cleaned))
     return scores
@@ -55,13 +58,13 @@ def is_number(text: str) -> bool:
     return text.strip().replace(".", "", 1).isdigit()
 
 def validate_player(name: str, scores: str, fumbles: str, interceptions: str, allowed: str) -> str:
-    """return an error message for bad form input, or an empty string if everything is valid"""
+    """Return an error message for bad form input, or an empty string if everything is valid"""
     if name.strip() == "":
         return "Please enter a player name."
     if len(parse_scores(scores)) == 0:
-        return "Enter points per game as a whole numbers seperates by commas, like 12, 8, 20."
+        return "Enter points per game as whole numbers separated by commas, like 12, 8, 20."
     if not fumbles.strip().isdigit() or not interceptions.strip().isdigit():
-        return "Fumbles and intercpetions must be whole numbers (use 0 if none)."
+        return "Fumbles and interceptions must be whole numbers (use 0 if none)."
     if not is_number(allowed):
         return "Opponent points allowed must be a number like 24.5"
     return ""
@@ -79,7 +82,8 @@ def recent_average(scores: list[int]) -> float:
 
 
 def matchup_factor(player: Player) -> float:
-    """Above 1.0 means a good matchup (oppoent allows a lot), below 1.0 means a tough one."""
+    """Above 1.0 means a good matchup (opponent allows a lot), below 1.0 means a tough one."""
+    # .get() looks up the position and uses 15.0 if the position is not in the dictionary
     return player.opponent_allowed / LEAGUE_AVERAGE_ALLOWED.get(player.position, 15.0)
 
 def player_score(player: Player) -> float:
@@ -87,7 +91,8 @@ def player_score(player: Player) -> float:
     games = len(player.points_per_game)
     if games == 0:
         return 0.0
-    form = (SEASON_WEIGHT * season_average(player.points_per_game) + RECENT_WEIGHT * recent_average(player.points_per_game))
+    form = (SEASON_WEIGHT * season_average(player.points_per_game)
+            + RECENT_WEIGHT * recent_average(player.points_per_game))
     score = form * matchup_factor(player)
     if player.home_game:
         score = score * HOME_BONUS
@@ -95,7 +100,7 @@ def player_score(player: Player) -> float:
     return score - turnovers_per_game * TURNOVER_PENALTY
 
 def pick_starter(state: State) -> str:
-    """Return the name of the best avaiable player at the chosen position ('' if none).
+    """Return the name of the best available player at the chosen position ('' if none).
 Injured/bye players are skipped (NA). On a tie, the first player entered wins."""
     best_name = ""
     best_score = None
@@ -121,7 +126,9 @@ def build_recommendation(state: State) -> str:
     return message
 
 def describe_player(player: Player) -> str:
-    """one line summarizing a player for the players page."""
+    """One line summarizing a player for the players page."""
+    # "a if condition else b" is a one-line if/else that picks one of two values
+    # f-strings (f"...") put the value of each {expression} inside the text
     status = "NA (injured/bye)" if player.unavailable else "available"
     where = "home" if player.home_game else "away"
     return (f"{player.name} ({player.position}) - season avg {round(season_average(player.points_per_game), 1)}, "
@@ -203,7 +210,8 @@ def basics_page(state: State) -> Page:
         "Those players earn you points based on what they do in their real games.",
         "How to play",
         "1. Join a league: usually 8 to 12 people, each running one team.",
-        "2. Draft your team: managers take turns picking NFL players. Each player can only be on one team in your league.",
+        "2. Draft your team: managers take turns picking NFL players. "
+        "Each player can only be on one team in your league.",
         "3. Set your lineup: each week, choose which players start and which sit on the bench. "
         "Only your starters score points for you.",
         "4. Win your matchup: each week you face another team, and the higher total score wins.",
@@ -338,7 +346,8 @@ assert_equal(basics_page(State([], "WR", "", "")), Page(State([], "WR", "", ""),
         "Those players earn you points based on what they do in their real games.",
         "How to play",
         "1. Join a league: usually 8 to 12 people, each running one team.",
-        "2. Draft your team: managers take turns picking NFL players. Each player can only be on one team in your league.",
+        "2. Draft your team: managers take turns picking NFL players. "
+        "Each player can only be on one team in your league.",
         "3. Set your lineup: each week, choose which players start and which sit on the bench. "
         "Only your starters score points for you.",
         "4. Win your matchup: each week you face another team, and the higher total score wins.",
@@ -370,10 +379,141 @@ assert_equal(basics_page(State(starting_players(), "QB", "Start someone!", "")).
              State(starting_players(), "QB", "Start someone!", ""))
 
 
+# a double minus sign is rejected instead of crashing the site
+assert_equal(parse_scores("--5"), [])
+assert_equal(parse_scores("-2, 10"), [-2, 10])
+assert_equal(parse_scores("-"), [])
+assert_equal(describe_player(Player("Ann", "WR", [10, 20], 1, 0, 27.0, True, False)),
+             "Ann (WR) - season avg 15.0, last 3 avg 15.0, fumbles 1, INT 0, opponent allows 27.0, home, available")
+assert_equal(describe_player(Player("Bo", "QB", [], 0, 2, 18.0, False, True)),
+             "Bo (QB) - season avg 0.0, last 3 avg 0.0, fumbles 0, INT 2, opponent allows 18.0, away, NA (injured/bye)")
+assert_equal(starting_players(), [
+    Player("Sample WR One", "WR", [12, 18, 9, 22, 15], 1, 0, 27.0, True, False),
+    Player("Sample WR Two", "WR", [20, 8, 14, 11, 10], 0, 0, 22.0, False, False),
+    Player("Sample QB One", "QB", [19, 24, 17, 21, 26], 2, 5, 20.0, False, False),
+])
+
+# tests for index
+assert_equal(index(State([], "WR", "", "")), Page(State([], "WR", "", ""), [
+    "Fantasy Football Start/Sit Helper",
+    "Not sure who to start this week? Enter your players and the site compares their recent form, "
+    "their opponent's defense, home field, and turnovers to recommend the best one.",
+    Button("Fantasy football basics", basics_page),
+    Button("Add a player", add_player_page),
+    Button("See my players", players_page),
+    Button("Get a recommendation", recommendation_page),
+    Button("How it works", how_it_works),
+]))
+
+# tests for add_player_page, without and with an error message
+assert_equal(add_player_page(State([], "WR", "", "")), Page(State([], "WR", "", ""), [
+    "Add a player",
+    "Name:", TextBox("name", ""),
+    "Position:", SelectBox("position", POSITIONS, "WR"),
+    "Fantasy points in each game, oldest first (separate with commas):", TextBox("scores", ""),
+    "Fumbles lost this season:", TextBox("fumbles", "0"),
+    "Interceptions thrown this season (0 if not a QB):", TextBox("interceptions", "0"),
+    "Fantasy points this week's opponent allows per game to this position:", TextBox("allowed", ""),
+    "Playing at home this week?", CheckBox("home_game", False),
+    "Injured or on a bye week?", CheckBox("unavailable", False),
+    Button("Save player", save_player),
+    Button("Back", index),
+]))
+assert_equal(add_player_page(State([], "WR", "", "Please enter a player name.")),
+             Page(State([], "WR", "", "Please enter a player name."), [
+    "Add a player",
+    "Please enter a player name.",
+    "Name:", TextBox("name", ""),
+    "Position:", SelectBox("position", POSITIONS, "WR"),
+    "Fantasy points in each game, oldest first (separate with commas):", TextBox("scores", ""),
+    "Fumbles lost this season:", TextBox("fumbles", "0"),
+    "Interceptions thrown this season (0 if not a QB):", TextBox("interceptions", "0"),
+    "Fantasy points this week's opponent allows per game to this position:", TextBox("allowed", ""),
+    "Playing at home this week?", CheckBox("home_game", False),
+    "Injured or on a bye week?", CheckBox("unavailable", False),
+    Button("Save player", save_player),
+    Button("Back", index),
+]))
+
+# tests for save_player: a valid player is saved and the old error is cleared
+assert_equal(save_player(State([], "WR", "", "old error"), " Ann ", "WR", "10, 20", "1", "0", "27", True, False),
+             Page(State([Player("Ann", "WR", [10, 20], 1, 0, 27.0, True, False)], "WR", "", ""), [
+    "Your players",
+    "Ann (WR) - season avg 15.0, last 3 avg 15.0, fumbles 1, INT 0, opponent allows 27.0, home, available",
+    Button("Add another player", add_player_page),
+    Button("Get a recommendation", recommendation_page),
+    Button("Start over", restart),
+    Button("Home", index),
+]))
+# an invalid player is not saved and the form shows why
+assert_equal(save_player(State([], "WR", "", ""), "", "WR", "10", "0", "0", "27", False, False),
+             add_player_page(State([], "WR", "", "Please enter a player name.")))
+
+# tests for players_page, without and with players
+assert_equal(players_page(State([], "WR", "", "")), Page(State([], "WR", "", ""), [
+    "Your players",
+    "No players yet. Add one to get started.",
+    Button("Add another player", add_player_page),
+    Button("Get a recommendation", recommendation_page),
+    Button("Start over", restart),
+    Button("Home", index),
+]))
+assert_equal(players_page(State([Player("Ann", "WR", [10, 20], 1, 0, 27.0, True, False)], "WR", "", "")),
+             Page(State([Player("Ann", "WR", [10, 20], 1, 0, 27.0, True, False)], "WR", "", ""), [
+    "Your players",
+    "Ann (WR) - season avg 15.0, last 3 avg 15.0, fumbles 1, INT 0, opponent allows 27.0, home, available",
+    Button("Add another player", add_player_page),
+    Button("Get a recommendation", recommendation_page),
+    Button("Start over", restart),
+    Button("Home", index),
+]))
+
+# tests for recommendation_page, without and with a result
+assert_equal(recommendation_page(State([], "TE", "", "")), Page(State([], "TE", "", ""), [
+    "Recommendation",
+    "Choose a position to compare:",
+    SelectBox("position", POSITIONS, "TE"),
+    Button("Get recommendation", run_recommendation),
+    Button("Home", index),
+]))
+assert_equal(recommendation_page(State([], "WR", "Start Ann!", "")), Page(State([], "WR", "Start Ann!", ""), [
+    "Recommendation",
+    "Choose a position to compare:",
+    SelectBox("position", POSITIONS, "WR"),
+    Button("Get recommendation", run_recommendation),
+    "Result for WR: Start Ann!",
+    Button("Home", index),
+]))
+
+# tests for run_recommendation: the position and recommendation are saved and shown
+assert_equal(run_recommendation(State([], "WR", "", ""), "TE"),
+             recommendation_page(State([], "TE", "No available TEs to compare. Add players or mark them healthy.", "")))
+assert_equal(run_recommendation(State(starting_players(), "WR", "", ""), "QB"),
+             recommendation_page(State(starting_players(), "QB", "Start Sample QB One!", "")))
+
+# tests for how_it_works
+assert_equal(how_it_works(State([], "WR", "", "")), Page(State([], "WR", "", ""), [
+    "How it works",
+    "1. Form: your season average (0.4) and last-3-games average (0.6) are blended, "
+    "so one lucky week does not decide everything.",
+    "2. Matchup: the score is multiplied by (points the opponent allows / league average for that position).",
+    "3. Home field: players at home get a 1.05x boost.",
+    "4. Turnovers: each fumble lost or interception per game costs 2.0 points.",
+    "5. Injured or bye-week players are NA and are never recommended.",
+    "6. The highest score at the chosen position wins; on an exact tie the first player entered wins.",
+    Button("Home", index),
+]))
+
+# tests for restart: all four state fields are reset and the home page is shown
+assert_equal(restart(State([], "QB", "Start Ann!", "old error")),
+             index(State(starting_players(), "WR", "", "")))
+
+
 set_website_title("FantasyStart/SitHelper")
 set_site_information(
     author="Landis Leatherman",
-    description="Recommends which fantasy football player to start using recent form, matchup, home field and turnovers.",
+    description="Recommends which fantasy football player to start using recent form, "
+                "matchup, home field and turnovers.",
     sources="Thanks to my sister who is a comp sci major and the provided LLM",
     planning=["plan.pdf"],
     links=["https://github.com/LandisL/Fantasy-Start-Sit-Helpers"]
