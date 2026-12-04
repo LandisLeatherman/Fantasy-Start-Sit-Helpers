@@ -11,6 +11,18 @@ from bakery import assert_equal
 from dataclasses import dataclass
 from drafter import *
 
+set_website_title("FantasyStart/SitHelper")
+set_site_information(
+    author="Landis Leatherman",
+    description="Recommends which fantasy football player to start using recent form, "
+                "matchup, home field and turnovers.",
+    sources=["Thanks to my sister who is a comp sci major", "All LLM conversation for COMP SCI project.pdf"],
+    planning=["plan.pdf"],
+    links=["https://github.com/LandisL/Fantasy-Start-Sit-Helpers"]
+)
+
+hide_debug_information()
+set_website_framed(False)
 POSITIONS = ["QB", "RB", "WR", "TE"]
 #Average fantasy points an opponent allows to each position. 
 LEAGUE_AVERAGE_ALLOWED = {"QB": 16.7, "RB": 22.2, "WR": 31.6, "TE": 14.0}
@@ -509,17 +521,7 @@ assert_equal(restart(State([], "QB", "Start Ann!", "old error")),
              index(State(starting_players(), "WR", "", "")))
 
 
-set_website_title("FantasyStart/SitHelper")
-set_site_information(
-    author="Landis Leatherman",
-    description="Recommends which fantasy football player to start using recent form, "
-                "matchup, home field and turnovers.",
-    sources=["Thanks to my sister who is a comp sci major", "All LLM conversation for COMP SCI project.pdf"]
-    planning=["plan.pdf"],
-    links=["https://github.com/LandisL/Fantasy-Start-Sit-Helpers"]
-)
-hide_debug_information()
-set_website_framed(False)
+
 
 start_server(State(starting_players(), "WR", "", ""))
  
