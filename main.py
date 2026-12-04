@@ -514,7 +514,7 @@ set_site_information(
     author="Landis Leatherman",
     description="Recommends which fantasy football player to start using recent form, "
                 "matchup, home field and turnovers.",
-    sources="Thanks to my sister who is a comp sci major and the provided LLM",
+    sources=["Thanks to my sister who is a comp sci major", "All LLM conversation for COMP SCI project.pdf"]
     planning=["plan.pdf"],
     links=["https://github.com/LandisL/Fantasy-Start-Sit-Helpers"]
 )
